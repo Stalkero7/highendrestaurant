@@ -1,0 +1,21 @@
+---
+import { languages } from '../i18n/ui';
+import { getLangFromUrl } from '../i18n/utils';
+
+const lang = getLangFromUrl(Astro.url);
+---
+
+<div class="flex gap-2">
+  {Object.entries(languages).map(([code, label]) => (
+    <a
+      href={`/${code}/`}
+      class={`px-2 py-1 rounded-md text-[10px] font-bold uppercase tracking-widest transition-all ${
+        lang === code 
+          ? 'bg-primary text-white' 
+          : 'bg-primary/5 text-primary hover:bg-primary/10'
+      }`}
+    >
+      {code}
+    </a>
+  ))}
+</div>

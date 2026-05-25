@@ -1,0 +1,152 @@
+---
+import { getCollection } from 'astro:content';
+import { getLangFromUrl, useTranslations } from '../i18n/utils';
+import LanguagePicker from './LanguagePicker.astro';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+
+const menuItems = await getCollection('menu', ({ id }) => {
+  return id.startsWith(`${lang}/`);
+});
+const categories = [...new Set(menuItems.map(item => item.data.category))];
+
+const navLinkClasses = "text-xs font-bold text-text-primary/70 hover:text-primary transition-colors duration-300 uppercase tracking-widest whitespace-nowrap";
+---
+
+<nav class="fixed top-6 left-1/2 -translate-x-1/2 z-50 w-[95%] max-w-4xl">
+  <div class="bg-background/80 backdrop-blur-lg border border-primary/10 rounded-full px-4 md:px-8 py-3 shadow-2xl flex items-center justify-between">
+    <a href={`/${lang}/#inicio`} class="font-serif font-bold text-primary text-xl tracking-tighter shrink-0">S&T</a>
+    
+    <!-- Desktop Menu -->
+    <div class="hidden md:flex items-center gap-6">
+      <a href={`/${lang}/#inicio`} class={navLinkClasses}>{t('nav.inicio')}</a>
+      
+      <!-- Menú Dropdown -->
+      <div class="relative group">
+        <button class={`${navLinkClasses} flex items-center gap-1 group-hover:text-primary transition-colors cursor-default`}>
+          {t('nav.menu')}
+          <svg class="w-4 h-4 transition-transform group-hover:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path d="M19 9l-7 7-7-7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        
+        <div class="absolute top-full left-1/2 -translate-x-1/2 pt-4 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 transform translate-y-2 group-hover:translate-y-0">
+          <div class="bg-white rounded-2xl shadow-2xl border border-black/5 p-2 min-w-[180px]">
+            {categories.map(cat => (
+              <a 
+                href={`/${lang}/#categoria-${cat.toLowerCase().replace(/\s+/g, '-')}`}
+                class="block px-4 py-2 rounded-xl text-xs font-bold text-text-primary/60 hover:text-primary hover:bg-primary/5 transition-all uppercase tracking-widest"
+              >
+                {cat}
+              </a>
+            ))}
+            <div class="h-px bg-black/5 my-2"></div>
+            <a href={`/${lang}/#menu`} class="block px-4 py-2 rounded-xl text-xs font-black text-accent hover:bg-accent/5 transition-all uppercase tracking-widest">{t('nav.verTodo')}</a>
+          </div>
+        </div>
+      </div>
+
+      <a href={`/${lang}/#reservations`} class={navLinkClasses}>{t('nav.reservas')}</a>
+      <a href={`/${lang}/#contacto`} class={navLinkClasses}>{t('nav.contacto')}</a>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <div class="hidden sm:block mr-2">
+        <LanguagePicker />
+      </div>
+
+      <!-- Cart Button -->
+      <button id="nav-cart-btn" class="relative p-2 text-primary hover:bg-primary/5 rounded-full transition-colors group" aria-label="Abrir carrito">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+        </svg>
+        <span id="nav-cart-count" class="absolute top-0 right-0 bg-accent text-white text-[8px] font-bold px-1.5 py-0.5 rounded-full border border-background hidden">0</span>
+      </button>
+
+      <a href={`/${lang}/#reservations`} class="bg-primary text-background px-4 md:px-6 py-2 rounded-full text-[10px] md:text-xs font-bold hover:bg-primary-light transition-all duration-300 shadow-md uppercase tracking-widest shrink-0">
+        {t('nav.reservar')}
+      </a>
+
+      <!-- Mobile Menu Button -->
+      <button id="mobile-menu-btn" class="md:hidden p-2 text-primary" aria-label="Abrir menú">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path id="menu-icon" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+          <path id="close-icon" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Menu Overlay -->
+  <div id="mobile-menu" class="hidden md:hidden fixed top-24 left-1/2 -translate-x-1/2 w-[90%] bg-white rounded-3xl shadow-2xl border border-black/5 p-6 animate-reveal">
+    <div class="flex flex-col gap-4">
+      <div class="flex justify-between items-center mb-2">
+        <p class="text-[10px] font-black text-accent uppercase tracking-widest">Idioma / Language</p>
+        <LanguagePicker />
+      </div>
+      <a href={`/${lang}/#inicio`} class="mobile-nav-link text-lg font-bold text-text-primary/70 py-2 border-b border-black/5">{t('nav.inicio')}</a>
+      <div class="py-2 border-b border-black/5">
+        <p class="text-xs font-black text-accent uppercase tracking-widest mb-4">{t('nav.menu')}</p>
+        <div class="grid grid-cols-2 gap-2">
+          {categories.map(cat => (
+            <a 
+              href={`/${lang}/#categoria-${cat.toLowerCase().replace(/\s+/g, '-')}`}
+              class="mobile-nav-link block px-4 py-2 rounded-xl text-xs font-bold text-text-primary/60 bg-background hover:text-primary transition-all uppercase tracking-widest"
+            >
+              {cat}
+            </a>
+          ))}
+          <a href={`/${lang}/#menu`} class="mobile-nav-link block px-4 py-2 rounded-xl text-xs font-black text-accent bg-accent/5 transition-all uppercase tracking-widest">{t('nav.verTodo')}</a>
+        </div>
+      </div>
+      <a href={`/${lang}/#reservations`} class="mobile-nav-link text-lg font-bold text-text-primary/70 py-2 border-b border-black/5">{t('nav.reservas')}</a>
+      <a href={`/${lang}/#contacto`} class="mobile-nav-link text-lg font-bold text-text-primary/70 py-2">{t('nav.contacto')}</a>
+    </div>
+  </div>
+</nav>
+
+<script>
+  const menuBtn = document.getElementById('mobile-menu-btn');
+  const mobileMenu = document.getElementById('mobile-menu');
+  const menuIcon = document.getElementById('menu-icon');
+  const closeIcon = document.getElementById('close-icon');
+
+  const toggleMenu = () => {
+    mobileMenu?.classList.toggle('hidden');
+    menuIcon?.classList.toggle('hidden');
+    closeIcon?.classList.toggle('hidden');
+    
+    if (!mobileMenu?.classList.contains('hidden')) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+  };
+
+  menuBtn?.addEventListener('click', toggleMenu);
+
+  // Close menu when clicking a link
+  document.querySelectorAll('a[href^="#"]').forEach(link => {
+    link.addEventListener('click', (e) => {
+      const href = link.getAttribute('href');
+      
+      // Close mobile menu
+      mobileMenu?.classList.add('hidden');
+      menuIcon?.classList.remove('hidden');
+      closeIcon?.classList.add('hidden');
+      document.body.style.overflow = '';
+
+      // If it's a category link and we are already on that hash, manually trigger the event
+      if (href?.startsWith('#categoria-') && window.location.hash === href) {
+        window.dispatchEvent(new HashChangeEvent('hashchange'));
+      }
+    });
+  });
+
+  // Cart trigger
+  const navCartBtn = document.getElementById('nav-cart-btn');
+  navCartBtn?.addEventListener('click', () => {
+    document.dispatchEvent(new CustomEvent('toggle-cart'));
+  });
+</script>

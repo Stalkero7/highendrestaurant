@@ -1,0 +1,87 @@
+---
+import { getEntry } from 'astro:content';
+import { getLangFromUrl, useTranslations } from '../i18n/utils';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+
+const config = await getEntry('siteConfig', `${lang}/site`);
+const { contactEmail, contactPhone, contactAddress } = config?.data || {
+  contactEmail: "hola@sabortradicion.cl",
+  contactPhone: "+56 9 1234 5678",
+  contactAddress: "Av. Providencia 1234, Santiago, Chile"
+};
+---
+
+<section id="contacto" class="py-32 bg-background relative overflow-hidden">
+  <div class="container mx-auto px-4 relative z-10">
+    <div class="max-w-6xl mx-auto">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
+        
+        <!-- Columna Izquierda: Mapa e Info -->
+        <div class="space-y-8">
+          <div>
+            <h2 class="font-serif text-5xl font-bold text-primary mb-6">{lang === 'es' ? 'Visítanos' : 'Visit Us'}</h2>
+            <p class="text-lg text-text-primary/60 mb-8 leading-relaxed">
+              {lang === 'es' ? 'Estamos ubicados en el corazón de Providencia. Ven a disfrutar de una experiencia gastronómica inigualable.' : 'We are located in the heart of Providencia. Come and enjoy an unparalleled gastronomic experience.'}
+            </p>
+          </div>
+
+          <!-- Google Maps Widget -->
+          <div class="rounded-3xl overflow-hidden h-80 w-full shadow-2xl shadow-primary/5 border border-black/[0.05]">
+            <iframe 
+              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3329.47547285189!2d-70.6148677!3d-33.4225919!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x9662cf640f0c058b%3A0x6338f0d8b49e8a8e!2sAv.%20Providencia%201234%2C%20Providencia%2C%20Regi%C3%B3n%20Metropolitana!5e0!3m2!1ses-419!2scl!4v1713720000000!5m2!1ses-419!2scl" 
+              width="100%" 
+              height="100%" 
+              style="border:0; filter: grayscale(0.2) contrast(1.1);" 
+              allowfullscreen="" 
+              loading="lazy" 
+              referrerpolicy="no-referrer-when-downgrade">
+            </iframe>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-8 pt-4">
+            <div class="space-y-2">
+              <h4 class="font-bold text-text-primary uppercase tracking-widest text-xs">{t('contact.address')}</h4>
+              <p class="text-text-primary/50 text-sm whitespace-pre-line">{contactAddress}</p>
+            </div>
+            <div class="space-y-2">
+              <h4 class="font-bold text-text-primary uppercase tracking-widest text-xs">{lang === 'es' ? 'Contacto Directo' : 'Direct Contact'}</h4>
+              <p class="text-text-primary/50 text-sm">{contactPhone}</p>
+              <p class="text-text-primary/50 text-sm">{contactEmail}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Columna Derecha: Formulario -->
+        <div class="bg-white p-8 md:p-12 rounded-[2.5rem] shadow-2xl shadow-black/[0.03] border border-black/[0.01]">
+          <h3 class="font-serif text-3xl font-bold text-primary mb-8">{lang === 'es' ? 'Envíanos un mensaje' : 'Send us a message'}</h3>
+          <form class="space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div class="space-y-2">
+                <label class="text-[10px] font-bold uppercase tracking-widest text-text-primary/40 ml-1">{lang === 'es' ? 'Nombre' : 'Name'}</label>
+                <input type="text" placeholder={lang === 'es' ? 'Tu nombre' : 'Your name'} class="w-full px-6 py-4 rounded-2xl bg-background border border-black/5 focus:border-primary/30 outline-none transition-all" />
+              </div>
+              <div class="space-y-2">
+                <label class="text-[10px] font-bold uppercase tracking-widest text-text-primary/40 ml-1">WhatsApp</label>
+                <input type="tel" placeholder="+56 9..." class="w-full px-6 py-4 rounded-2xl bg-background border border-black/5 focus:border-primary/30 outline-none transition-all" />
+              </div>
+            </div>
+            
+            <div class="space-y-2">
+              <label class="text-[10px] font-bold uppercase tracking-widest text-text-primary/40 ml-1">{lang === 'es' ? 'Mensaje' : 'Message'}</label>
+              <textarea rows="4" placeholder={lang === 'es' ? '¿Cómo podemos ayudarte?' : 'How can we help you?'} class="w-full px-6 py-4 rounded-2xl bg-background border border-black/5 focus:border-primary/30 outline-none transition-all resize-none"></textarea>
+            </div>
+            
+            <button type="submit" class="w-full btn-primary py-5 text-xs tracking-[0.3em]">
+              {lang === 'es' ? 'SOLICITAR INFORMACIÓN' : 'REQUEST INFORMATION'}
+            </button>
+          </form>
+        </div>
+
+      </div>
+    </div>
+  </div>
+  
+  <div class="absolute top-0 right-0 w-1/3 h-full bg-primary/[0.02] -z-10"></div>
+</section>

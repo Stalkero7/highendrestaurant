@@ -1,0 +1,59 @@
+backend:
+  name: git-gateway
+  branch: main
+
+# Configuración de Internacionalización
+i18n:
+  structure: multiple_folders
+  locales: [es, en]
+  default_locale: es
+
+# Las imágenes subidas se guardarán en `public/images`
+media_folder: "public/images"
+public_folder: "/images"
+
+collections:
+  - name: "menu"
+    label: "Menú"
+    folder: "src/content/menu"
+    create: true
+    i18n: true
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    fields:
+      - { label: "Título del Plato", name: "title", widget: "string", i18n: true }
+      - { label: "Descripción", name: "description", widget: "text", i18n: true }
+      - { label: "Precio", name: "price", widget: "number" }
+      - { label: "Categoría", name: "category", widget: "select", options: ["Entradas", "Fondos", "Postres", "Bebidas"], i18n: true }
+      - { label: "Imagen", name: "image", widget: "image" }
+
+  - name: "blog"
+    label: "Menú del Día"
+    folder: "src/content/blog"
+    create: true
+    i18n: true
+    slug: "{{year}}-{{month}}-{{day}}-menu-del-dia"
+    fields:
+      - { label: "Título", name: "title", widget: "string", default: "Menú del Día", i18n: true }
+      - { label: "Fecha", name: "date", widget: "datetime" }
+      - { label: "Entrada", name: "starter", widget: "string", i18n: true }
+      - { label: "Plato de Fondo", name: "main_course", widget: "string", i18n: true }
+      - { label: "Postre", name: "dessert", widget: "string", i18n: true }
+      - { label: "Precio", name: "price", widget: "number" }
+      - { label: "Imagen", name: "image", widget: "image", required: false }
+      - { label: "Publicado", name: "published", widget: "boolean", default: true }
+
+  - name: "config"
+    label: "Configuración"
+    i18n: true
+    files:
+      - label: "Datos del Sitio"
+        name: "site"
+        file: "src/content/config/site.json"
+        i18n: true
+        fields:
+          - { label: "Título Hero", name: "heroTitle", widget: "string", i18n: true }
+          - { label: "Descripción Hero", name: "heroDescription", widget: "text", i18n: true }
+          - { label: "Email de Contacto", name: "contactEmail", widget: "string" }
+          - { label: "WhatsApp/Teléfono", name: "contactPhone", widget: "string" }
+          - { label: "Dirección", name: "contactAddress", widget: "string" }
+          - { label: "URL de Calendly", name: "calendlyUrl", widget: "string", required: false }

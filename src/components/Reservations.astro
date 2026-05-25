@@ -1,0 +1,55 @@
+---
+import { getEntry } from 'astro:content';
+import { getLangFromUrl, useTranslations } from '../i18n/utils';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+
+const config = await getEntry('siteConfig', `${lang}/site`);
+const { calendlyUrl, contactPhone } = config?.data || {
+  calendlyUrl: "https://calendly.com/acme",
+  contactPhone: "+56 9 1234 5678"
+};
+---
+<section id="reservations" class="py-24 bg-primary/5 relative overflow-hidden">
+  <!-- Decorative background -->
+  <div class="absolute top-0 right-0 -translate-y-1/2 translate-x-1/2 w-96 h-96 bg-accent/10 rounded-full blur-3xl"></div>
+  <div class="absolute bottom-0 left-0 translate-y-1/2 -translate-x-1/2 w-96 h-96 bg-primary/10 rounded-full blur-3xl"></div>
+
+  <div class="container mx-auto px-4 relative z-10">
+    <div class="max-w-4xl mx-auto text-center mb-16">
+      <h2 class="font-serif text-5xl font-bold text-primary mb-6">{t('reservations.title')}</h2>
+      <p class="text-lg text-text-primary/70 mb-8 max-w-2xl mx-auto leading-relaxed">
+        {t('reservations.desc')}
+      </p>
+      <div class="flex items-center justify-center gap-4 text-sm font-bold uppercase tracking-widest text-accent">
+        <span>{lang === 'es' ? 'Reserva Online' : 'Online Booking'}</span>
+        <span class="w-2 h-2 bg-accent rounded-full"></span>
+        <span>{lang === 'es' ? 'Confirmación Inmediata' : 'Immediate Confirmation'}</span>
+      </div>
+    </div>
+    
+    <div class="bg-white rounded-3xl shadow-2xl shadow-primary/5 overflow-hidden p-2 md:p-8 animate-reveal">
+      {calendlyUrl ? (
+        <div class="calendly-inline-widget w-full" data-url={calendlyUrl} style="min-width:320px;height:700px;"></div>
+        <script type="text/javascript" src="https://assets.calendly.com/assets/external/widget.js" async></script>
+      ) : (
+        <div class="bg-background/50 h-[600px] flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-primary/20">
+          <div class="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center mb-6">
+            <svg class="w-10 h-10 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+            </svg>
+          </div>
+          <p class="text-primary font-bold text-xl mb-2">{t('reservations.title')}</p>
+          <p class="text-text-primary/50 text-center max-w-xs">
+            {lang === 'es' ? 'Por favor, configure su URL de Calendly.' : 'Please configure your Calendly URL.'}
+          </p>
+        </div>
+      )}
+    </div>
+
+    <div class="mt-16 text-center text-sm text-text-primary/40 italic">
+      {lang === 'es' ? '* Para reservas de más de 8 personas, por favor llame directamente al' : '* For reservations of more than 8 people, please call directly at'} <span class="text-primary font-bold">{contactPhone}</span>
+    </div>
+  </div>
+</section>

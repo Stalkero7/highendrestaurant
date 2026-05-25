@@ -1,0 +1,45 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Navbar from '../../components/Navbar.astro';
+import Hero from '../../components/Hero.astro';
+import DailyMenu from '../../components/DailyMenu.astro';
+import MenuGrid from '../../components/MenuGrid.astro';
+import Reservations from '../../components/Reservations.astro';
+import Contact from '../../components/Contact.astro';
+import Footer from '../../components/Footer.astro';
+import WhatsApp from '../../components/WhatsApp.astro';
+import Cart from '../../components/Cart.astro';
+
+export function getStaticPaths() {
+  return [
+    { params: { lang: 'es' } },
+    { params: { lang: 'en' } },
+  ];
+}
+
+const { lang } = Astro.params;
+---
+
+<Layout title="Sabor & Tradición | Landing Page de Restaurante">
+	<Navbar />
+	
+	<main>
+		<Hero />
+		<DailyMenu />
+		
+		<section id="menu" class="bg-background relative">
+			<MenuGrid />
+			<div class="absolute top-0 right-0 w-64 h-64 bg-accent/5 rounded-full blur-3xl -z-10"></div>
+			<div class="absolute bottom-0 left-0 w-96 h-96 bg-primary/5 rounded-full blur-3xl -z-10"></div>
+		</section>
+
+		<Reservations />
+		
+		<Contact />
+	</main>
+
+	<Footer />
+	<WhatsApp />
+	<Cart />
+</Layout>
+

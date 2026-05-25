@@ -1,0 +1,327 @@
+---
+import { getCollection } from 'astro:content';
+import { getLangFromUrl, useTranslations } from '../i18n/utils';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+
+const menuItems = await getCollection('menu', ({ id }) => {
+  return id.startsWith(`${lang}/`);
+});
+
+const itemsByCategory = menuItems.reduce((acc, item) => {
+  const category = item.data.category;
+  if (!acc[category]) {
+    acc[category] = [];
+  }
+  acc[category].push(item);
+  return acc;
+}, {} as Record<string, typeof menuItems>);
+
+const categories = Object.keys(itemsByCategory);
+
+const formatCLP = (price: number) => {
+  return new Intl.NumberFormat(lang === 'es' ? 'es-CL' : 'en-US', {
+    style: 'currency',
+    currency: 'CLP',
+    maximumFractionDigits: 0
+  }).format(price);
+};
+---
+
+<div class="container mx-auto px-4 py-20">
+  <div class="text-center mb-16">
+    <h2 class="font-serif text-5xl md:text-6xl font-bold text-primary mb-4">{lang === 'es' ? 'Nuestra Carta' : 'Our Menu'}</h2>
+    <div class="w-24 h-1 bg-accent mx-auto"></div>
+  </div>
+
+  <div id="menu-accordion" class="max-w-5xl mx-auto space-y-4">
+    {categories.map((category, index) => (
+      <div 
+        id={`categoria-${category.toLowerCase().replace(/\s+/g, '-')}`} 
+        class="menu-category-group group border border-primary/10 rounded-3xl overflow-hidden bg-white shadow-sm hover:shadow-md transition-all duration-300"
+      >
+        <!-- Accordion Header -->
+        <button 
+          class="accordion-trigger w-full px-8 py-6 flex items-center justify-between text-left hover:bg-primary/5 transition-colors"
+          aria-expanded={index === 0 ? "true" : "false"}
+        >
+          <div class="flex items-center gap-4">
+            <span class="w-1.5 h-6 bg-accent rounded-full"></span>
+            <h3 class="font-serif text-2xl md:text-3xl font-bold text-primary uppercase tracking-tighter">
+              {category}
+            </h3>
+          </div>
+          <div class={`w-10 h-10 rounded-full border border-primary/10 flex items-center justify-center text-primary group-hover:border-primary/30 transition-all transform duration-500 accordion-icon ${index === 0 ? 'rotate-180' : ''}`}>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path d="M19 9l-7 7-7-7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </button>
+
+        <!-- Accordion Content -->
+        <div 
+          class={`accordion-content overflow-hidden transition-all duration-500 ease-in-out ${index === 0 ? 'opacity-100' : 'max-h-0 opacity-0'}`}
+          style={index === 0 ? "max-height: none;" : ""}
+        >
+          <div class="px-8 pb-12 pt-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-10">
+              {itemsByCategory[category].map((item) => (
+                <div class="bg-white rounded-2xl shadow-xl shadow-black/5 overflow-hidden group/item hover:shadow-2xl transition-all duration-500 border border-black/[0.03] animate-reveal">
+                  <div class="relative overflow-hidden aspect-[4/3]">
+                    {item.data.image ? (
+                      <img 
+                        src={item.data.image} 
+                        alt={item.data.title} 
+                        class="w-full h-full object-cover transform group-hover/item:scale-105 transition-transform duration-700 ease-out" 
+                      />
+                    ) : (
+                      <div class="w-full h-full bg-primary/5 flex items-center justify-center">
+                         <span class="text-primary/20 font-serif text-4xl italic">{item.data.title[0]}</span>
+                      </div>
+                    )}
+                    <div class="absolute top-4 right-4 bg-white/90 backdrop-blur-md px-4 py-1 rounded-full shadow-sm">
+                       <p class="font-bold text-primary italic">{formatCLP(item.data.price)}</p>
+                    </div>
+                  </div>
+                  
+                  <div class="p-6">
+                    <h4 class="font-serif text-xl font-bold text-text-primary mb-2 group-hover/item:text-primary transition-colors duration-300">
+                      {item.data.title}
+                    </h4>
+                    <p class="text-text-primary/60 text-xs leading-relaxed mb-6 line-clamp-2">
+                      {item.data.description}
+                    </p>
+                    <div class="flex items-center justify-between pt-4 border-t border-black/5">
+                      <button 
+                        class="add-to-cart-btn bg-primary text-white px-4 py-2 rounded-full text-[10px] font-bold hover:bg-primary/90 transition-colors"
+                        data-id={item.id}
+                        data-title={item.data.title}
+                        data-price={item.data.price}
+                        data-image={item.data.image}
+                      >
+                        {lang === 'es' ? 'Agregar' : 'Add'}
+                      </button>
+                      <button 
+                        class="details-btn text-primary text-xs font-bold hover:translate-x-1 transition-transform duration-300 flex items-center gap-1"
+                        data-id={item.id}
+                        data-title={item.data.title}
+                        data-description={item.data.description}
+                        data-price={formatCLP(item.data.price)}
+                        data-raw-price={item.data.price}
+                        data-image={item.data.image}
+                      >
+                         {lang === 'es' ? 'Detalles' : 'Details'} 
+                         <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    ))}
+  </div>
+</div>
+
+<!-- Modal de Detalles -->
+<div id="item-modal" class="fixed inset-0 z-[100] hidden items-center justify-center p-4 bg-text-primary/40 backdrop-blur-sm transition-opacity duration-300 opacity-0">
+  <div class="bg-background max-w-2xl w-full rounded-3xl overflow-hidden shadow-2xl transform scale-95 transition-transform duration-300 max-h-[90vh] overflow-y-auto">
+    <div class="relative h-48 md:h-72">
+      <img id="modal-image" src="" alt="" class="w-full h-full object-cover" />
+      <button id="close-modal" class="absolute top-4 right-4 w-10 h-10 bg-white/20 backdrop-blur-md text-white rounded-full flex items-center justify-center hover:bg-white/40 transition-colors">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+    <div class="p-6 md:p-10">
+      <div class="flex flex-col md:flex-row justify-between items-start mb-6 gap-4">
+        <div>
+          <h3 id="modal-title" class="font-serif text-3xl md:text-4xl font-bold text-primary mb-2"></h3>
+          <span class="text-[10px] uppercase tracking-[0.3em] font-bold text-accent">{lang === 'es' ? 'Plato Sugerido del Chef' : 'Chef\'s Suggested Dish'}</span>
+        </div>
+        <p id="modal-price" class="text-xl md:text-2xl font-serif font-bold text-primary italic"></p>
+      </div>
+      <p id="modal-description" class="text-text-primary/70 leading-relaxed mb-8 md:mb-10 text-base md:text-lg"></p>
+      <div class="flex flex-col sm:flex-row gap-4">
+        <button id="modal-add-to-cart" class="btn-primary flex-1 text-center py-4">{lang === 'es' ? 'Agregar al Carrito' : 'Add to Cart'}</button>
+        <button id="modal-back" class="px-8 py-4 border-2 border-primary/10 rounded-full font-bold text-primary hover:bg-primary/5 transition-colors">{lang === 'es' ? 'Volver' : 'Back'}</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { addItem } from '../stores/cart';
+
+  const modal = document.getElementById('item-modal');
+  const modalContent = modal?.querySelector('div');
+  const closeBtn = document.getElementById('close-modal');
+  const backBtn = document.getElementById('modal-back');
+  const modalAddToCartBtn = document.getElementById('modal-add-to-cart');
+  
+  const modalTitle = document.getElementById('modal-title');
+  const modalDesc = document.getElementById('modal-description');
+  const modalPrice = document.getElementById('modal-price');
+  const modalImg = document.getElementById('modal-image') as HTMLImageElement;
+
+  let currentItem: any = null;
+
+  const openModal = (data: any) => {
+    if (!modal || !modalTitle || !modalDesc || !modalPrice || !modalImg) return;
+    
+    currentItem = {
+      id: data.id,
+      title: data.title,
+      price: Number(data.rawPrice),
+      image: data.image
+    };
+
+    modalTitle.textContent = data.title;
+    modalDesc.textContent = data.description;
+    modalPrice.textContent = data.price;
+    modalImg.src = data.image;
+    
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    
+    // Animate in
+    setTimeout(() => {
+      modal.classList.remove('opacity-0');
+      modalContent?.classList.remove('scale-95');
+    }, 10);
+    
+    document.body.style.overflow = 'hidden';
+  };
+
+  const closeModal = () => {
+    if (!modal) return;
+    
+    modal.classList.add('opacity-0');
+    modalContent?.classList.add('scale-95');
+    
+    setTimeout(() => {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }, 300);
+  };
+
+  document.querySelectorAll('.details-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const data = (btn as HTMLElement).dataset;
+      openModal(data);
+    });
+  });
+
+  document.querySelectorAll('.add-to-cart-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const data = (btn as HTMLElement).dataset;
+      addItem({
+        id: data.id!,
+        title: data.title!,
+        price: Number(data.price),
+        image: data.image
+      });
+      
+      // Feedback
+      const originalText = btn.textContent;
+      btn.textContent = '¡Agregado!';
+      btn.classList.add('bg-green-500');
+      setTimeout(() => {
+        btn.textContent = originalText;
+        btn.classList.remove('bg-green-500');
+      }, 1000);
+    });
+  });
+
+  modalAddToCartBtn?.addEventListener('click', () => {
+    if (currentItem) {
+      addItem(currentItem);
+      
+      const originalText = modalAddToCartBtn.textContent;
+      modalAddToCartBtn.textContent = '¡Agregado!';
+      modalAddToCartBtn.classList.add('bg-green-500');
+      setTimeout(() => {
+        modalAddToCartBtn.textContent = originalText;
+        modalAddToCartBtn.classList.remove('bg-green-500');
+        closeModal();
+      }, 1000);
+    }
+  });
+
+  closeBtn?.addEventListener('click', closeModal);
+  backBtn?.addEventListener('click', closeModal);
+  
+  modal?.addEventListener('click', (e) => {
+    if (e.target === modal) closeModal();
+  });
+
+  // Lógica de Accordion
+  const accordionGroups = document.querySelectorAll('.menu-category-group');
+
+  const toggleAccordion = (group: Element, forceOpen = false) => {
+    const trigger = group.querySelector('.accordion-trigger');
+    const content = group.querySelector('.accordion-content') as HTMLElement;
+    const icon = group.querySelector('.accordion-icon');
+    const isExpanded = trigger?.getAttribute('aria-expanded') === 'true';
+
+    if (isExpanded && !forceOpen) {
+      // Close
+      trigger?.setAttribute('aria-expanded', 'false');
+      content.style.maxHeight = '0';
+      content.classList.add('opacity-0');
+      icon?.classList.remove('rotate-180');
+    } else {
+      // Open (and close others)
+      accordionGroups.forEach(other => {
+        if (other !== group) {
+          other.querySelector('.accordion-trigger')?.setAttribute('aria-expanded', 'false');
+          const otherContent = other.querySelector('.accordion-content') as HTMLElement;
+          otherContent.style.maxHeight = '0';
+          otherContent.classList.add('opacity-0');
+          other.querySelector('.accordion-icon')?.classList.remove('rotate-180');
+        }
+      });
+
+      trigger?.setAttribute('aria-expanded', 'true');
+      content.style.maxHeight = content.scrollHeight + 'px';
+      content.classList.remove('opacity-0');
+      icon?.classList.add('rotate-180');
+    }
+  };
+
+  document.querySelectorAll('.accordion-trigger').forEach(trigger => {
+    trigger.addEventListener('click', () => {
+      const group = trigger.closest('.menu-category-group');
+      if (group) toggleAccordion(group);
+    });
+  });
+
+  // Manejar navegación por Hash (desde el Navbar)
+  const handleHashChange = () => {
+    const hash = window.location.hash;
+    if (hash && hash.startsWith('#categoria-')) {
+      const targetGroup = document.querySelector(hash);
+      if (targetGroup) {
+        setTimeout(() => {
+          toggleAccordion(targetGroup, true);
+          
+          // Calcular posición para centrar en pantalla
+          const elementRect = targetGroup.getBoundingClientRect();
+          const absoluteElementTop = elementRect.top + window.pageYOffset;
+          const middle = absoluteElementTop - (window.innerHeight / 2) + (elementRect.height / 2);
+          
+          window.scrollTo({
+            top: middle,
+            behavior: 'smooth'
+          });
+        }, 100);
+      }
+    }
+  };
+
+  window.addEventListener('hashchange', handleHashChange);
+  window.addEventListener('load', handleHashChange);
+</script>
